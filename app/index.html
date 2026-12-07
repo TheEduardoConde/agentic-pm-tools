@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PM Tools</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────── -->
+  <nav class="nav-rail" id="navRail">
+    <div class="nav-brand">
+      <span class="brand-mark">PM</span>
+      <strong>PM Tools</strong>
+    </div>
+
+    <div class="nav-section">
+      <button class="nav-link active" data-view-target="board" id="navBoard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        Board
+      </button>
+      <button class="nav-link" data-view-target="releases" id="navReleases">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+        Releases
+      </button>
+      <button class="nav-link" data-view-target="settings" id="navSettings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+        Settings
+      </button>
+    </div>
+
+    <div class="nav-footer">
+      <div class="nav-project-picker" id="projectPicker">
+        <button class="nav-project-button" id="projectPickerBtn" aria-expanded="false">
+          <span class="nav-project-swatch" id="navProjectSwatch"></span>
+          <span class="nav-project-name" id="navProjectName">No project</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:12px;height:12px;flex-shrink:0;opacity:.6">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="nav-project-menu" id="projectPickerMenu" hidden></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Main content ────────────────────────────────────────────── -->
+  <main class="shell">
+
+    <!-- ══════════════════════════════════════════════════════════
+         BOARD VIEW
+         ══════════════════════════════════════════════════════════ -->
+    <section class="view-section active" id="boardView">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow" id="boardEyebrow">Backlog</div>
+          <h1 id="boardTitle">Board</h1>
+        </div>
+        <div class="header-actions">
+          <button class="secondary small-button" id="refreshBtn" title="Refresh backlog">↻ Refresh</button>
+          <button id="newItemBtn">+ New Item</button>
+        </div>
+      </div>
+
+      <!-- Status summary bar -->
+      <div class="status-bar" id="statusBar">
+        <span class="status-bar-label">Status</span>
+        <button class="status-pill status-pill-inbox" data-filter-status="Inbox" id="pillInbox">Inbox <strong>0</strong></button>
+        <button class="status-pill status-pill-ready" data-filter-status="Ready" id="pillReady">Ready <strong>0</strong></button>
+        <button class="status-pill status-pill-in-progress" data-filter-status="In Progress" id="pillInProgress">In Progress <strong>0</strong></button>
+        <button class="status-pill status-pill-review" data-filter-status="Review" id="pillReview">Review <strong>0</strong></button>
+        <div class="status-bar-sep"></div>
+        <button class="status-pill status-pill-done" data-filter-status="Done" id="pillDone">Done <strong>0</strong></button>
+        <button type="button" class="validation-badge" id="validationBadge" hidden title="Show validation findings">⚠ <span id="validationCount">0</span> <span id="validationNoun">issues</span></button>
+      </div>
+
+      <!-- Status lanes -->
+      <div class="status-lanes" id="statusLanes">
+        <div class="status-lane" id="laneInbox">
+          <div class="lane-header lane-header--inbox">
+            <span class="lane-status-name">Inbox</span>
+            <span class="lane-count" id="laneCountInbox">0</span>
+          </div>
+          <div class="lane-body" id="laneBodyInbox"></div>
+        </div>
+        <div class="status-lane" id="laneReady">
+          <div class="lane-header lane-header--ready">
+            <span class="lane-status-name">Ready</span>
+            <span class="lane-count" id="laneCountReady">0</span>
+          </div>
+          <div class="lane-body" id="laneBodyReady"></div>
+        </div>
+        <div class="status-lane" id="laneInProgress">
+          <div class="lane-header lane-header--in-progress">
+            <span class="lane-status-name">In Progress</span>
+            <span class="lane-count" id="laneCountInProgress">0</span>
+          </div>
+          <div class="lane-body" id="laneBodyInProgress"></div>
+        </div>
+        <div class="status-lane" id="laneReview">
+          <div class="lane-header lane-header--review">
+            <span class="lane-status-name">Review</span>
+            <span class="lane-count" id="laneCountReview">0</span>
+          </div>
+          <div class="lane-body" id="laneBodyReview"></div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters" id="boardFilters">
+        <label class="wide">
+          Search
+          <input type="search" id="filterSearch" placeholder="Filter by title or ID…" />
+        </label>
+        <label>
+          Status
+          <select id="filterStatus">
+            <option value="">All statuses</option>
+            <option value="Inbox">Inbox</option>
+            <option value="Ready">Ready</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Review">Review</option>
+            <option value="Done">Done</option>
+          </select>
+        </label>
+        <label>
+          Type
+          <select id="filterType">
+            <option value="">All types</option>
+            <option value="Feature">Feature</option>
+            <option value="Bug">Bug</option>
+            <option value="Enhancement">Enhancement</option>
+            <option value="Refactor">Refactor</option>
+            <option value="Documentation">Documentation</option>
+            <option value="Spike">Spike</option>
+            <option value="Security">Security</option>
+            <option value="Task">Task</option>
+          </select>
+        </label>
+        <label>
+          Priority
+          <select id="filterPriority">
+            <option value="">All priorities</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+            <option value="Someday">Someday</option>
+          </select>
+        </label>
+        <label>
+          Tag
+          <input type="text" id="filterTag" placeholder="e.g. blocked" />
+        </label>
+        <div class="filter-row-right">
+          <button class="secondary small-button" id="clearFiltersBtn">Clear</button>
+        </div>
+      </div>
+
+      <!-- Item table -->
+      <div class="table-section" id="backlogTable">
+        <div class="table-header">
+          <h2>Items</h2>
+          <span id="itemCount">0 items</span>
+          <button class="secondary small-button" id="exportCsvBtn">Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table id="backlogTableEl">
+            <thead>
+              <tr>
+                <th class="th-check"><input type="checkbox" id="selectAll" title="Select all visible" /></th>
+                <th data-sort="id">ID</th>
+                <th data-sort="title">Title</th>
+                <th data-sort="status">Status</th>
+                <th data-sort="priority">Priority</th>
+                <th data-sort="effort">Effort</th>
+                <th data-sort="type">Type</th>
+                <th data-sort="updated">Updated</th>
+              </tr>
+            </thead>
+            <tbody id="backlogBody">
+              <tr><td colspan="8" class="empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Selection bar (sticky bottom) -->
+      <div class="selection-bar" id="selectionBar" hidden>
+        <span class="selection-count" id="selectionCount">0 selected</span>
+        <button class="secondary small-button" id="cancelSelectBtn">Clear</button>
+        <button class="btn-new-release small-button" id="createReleaseFromSelectionBtn">→ New Release</button>
+        <button class="done-btn small-button" id="markDoneSelectedBtn">
+          <svg width="12" height="12" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="1.5,7 5,10.5 11.5,2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Mark as Done
+        </button>
+        <button class="danger small-button" id="deleteSelectedBtn">🗑 Delete Selected</button>
+      </div>
+
+    </section>
+
+    <!-- Bulk delete confirmation modal -->
+    <div class="modal-backdrop" id="bulkDeleteBackdrop" hidden></div>
+    <div class="modal" id="bulkDeleteModal" hidden role="dialog" aria-modal="true" aria-labelledby="bulkDeleteTitle">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">Bulk Delete</div>
+          <h2 class="modal-title" id="bulkDeleteTitle">Delete selected items?</h2>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="bulk-delete-warning">
+          ⚠ This action is permanent and cannot be undone. The following items will be deleted:
+        </div>
+        <ul class="bulk-delete-list" id="bulkDeleteList"></ul>
+      </div>
+      <div class="modal-footer">
+        <button class="danger" id="bulkDeleteConfirmBtn">Delete All</button>
+        <button class="secondary" id="bulkDeleteCancelBtn">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Validation findings (ENH-0011): opened from the status bar badge -->
+    <div class="modal-backdrop" id="validationBackdrop" hidden></div>
+    <div class="modal validation-modal" id="validationModal" hidden role="dialog" aria-modal="true" aria-labelledby="validationTitle">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">Validation</div>
+          <h2 class="modal-title" id="validationTitle">Backlog findings</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button class="secondary small-button" id="validationRerunBtn" title="Run validation again">↻ Re-run</button>
+          <button class="ghost small-button" id="validationClose" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="validation-message" id="validationMessage" role="status" hidden></div>
+        <ul class="validation-list" id="validationList"></ul>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         RELEASES VIEW
+         ══════════════════════════════════════════════════════════ -->
+    <section class="view-section" id="releasesView">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Dispatch</div>
+          <h1 id="releasesTitle">Releases</h1>
+        </div>
+        <div class="header-actions">
+          <button id="newReleaseBtn">+ New Release</button>
+        </div>
+      </div>
+
+      <div class="releases-layout">
+        <!-- Release list -->
+        <div class="release-list-panel">
+          <div class="release-list-header">
+            <h2>All Releases</h2>
+            <span class="muted-inline" id="releaseCount">0</span>
+          </div>
+          <div class="release-list-scroll" id="releaseListScroll">
+            <div class="release-list-empty" id="releaseListEmpty">No releases yet. Create one to dispatch work to Claude Code.</div>
+          </div>
+        </div>
+
+        <!-- Release detail -->
+        <div class="release-detail-panel" id="releaseDetailPanel">
+          <div class="release-empty-state" id="releaseEmptyState">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:40px;height:40px;opacity:.3">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+            <p>Select a release to view details</p>
+          </div>
+
+          <div id="releaseDetailContent" hidden>
+            <div class="release-detail-header">
+              <div>
+                <h2 id="releaseDetailTitle">Release name</h2>
+                <div class="meta" style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                  <span class="dispatch-badge" id="releaseDetailStatus"></span>
+                  <span id="releaseDetailDate" style="color:var(--muted);font-size:var(--font-xs)"></span>
+                </div>
+              </div>
+              <div class="release-detail-actions">
+                <button class="secondary small-button" id="editReleaseTitleBtn">Rename</button>
+                <button class="danger small-button" id="deleteReleaseBtn">Delete</button>
+                <button id="dispatchReleaseBtn">⚡ Dispatch to Claude Code</button>
+              </div>
+            </div>
+
+            <div class="release-detail-body">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <span style="color:var(--muted);font-size:var(--font-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase;">Items in this release</span>
+                <span class="muted-inline" id="releaseItemCount"></span>
+              </div>
+              <div class="release-items-list" id="releaseItemsList"></div>
+
+              <div class="release-add-row" id="releaseAddRow">
+                <select id="releaseItemPicker">
+                  <option value="">Add an item to this release…</option>
+                </select>
+                <button class="secondary small-button" id="addItemToReleaseBtn">Add</button>
+              </div>
+
+              <div class="work-package-section" id="workPackageSection" hidden>
+                <h3>Work Package (dispatched)</h3>
+                <div class="work-package-preview" id="workPackagePreview"></div>
+                <div class="work-package-actions">
+                  <button class="secondary small-button" id="copyWorkPackageBtn">Copy to Clipboard</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SETTINGS VIEW
+         ══════════════════════════════════════════════════════════ -->
+    <section class="view-section" id="settingsView">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Configuration</div>
+          <h1>Settings</h1>
+        </div>
+      </div>
+
+      <div class="settings-layout">
+        <div class="settings-panel">
+          <div class="settings-panel-header">
+            <h2>Projects</h2>
+            <p>Switch between projects or add a new one.</p>
+          </div>
+          <div class="settings-panel-body">
+            <ul class="project-list" id="projectList"></ul>
+            <p class="muted" id="projectListEmpty" hidden>No projects configured.</p>
+          </div>
+        </div>
+
+        <div class="settings-panel">
+          <div class="settings-panel-header">
+            <h2 id="addProjectPanelTitle">Add Project</h2>
+            <p>Point PM Tools at a project folder that contains a <code>backlog/</code> directory.</p>
+          </div>
+          <div class="settings-panel-body">
+            <div id="projectFormMsg" style="margin-bottom:10px;"></div>
+            <form class="add-project-form" id="addProjectForm">
+              <label>
+                Label
+                <input type="text" id="projectLabel" placeholder="My App" required />
+              </label>
+              <label>
+                Path
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input type="text" id="projectPath" placeholder="/absolute/path/to/docs/project" required style="flex:1;" />
+                  <button type="button" class="secondary small-button" id="browsePathBtn" title="Browse for folder">Browse…</button>
+                </div>
+              </label>
+              <label>
+                Color
+                <div class="color-choice-list" id="colorChoiceList"></div>
+              </label>
+              <div class="form-actions">
+                <button type="submit" id="saveProjectBtn">Save Project</button>
+                <button type="button" class="secondary" id="cancelEditProjectBtn" hidden>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     ITEM MODAL (create / view / edit)
+     ════════════════════════════════════════════════════════════════ -->
+<div class="modal-shell" id="itemModal" hidden>
+  <div class="modal-backdrop" id="itemModalBackdrop"></div>
+  <div class="item-modal">
+    <div class="modal-header">
+      <div>
+        <div class="eyebrow" id="itemModalEyebrow">New Item</div>
+        <h2 id="itemModalTitle">Create backlog item</h2>
+      </div>
+      <div class="modal-header-actions">
+        <button class="secondary small-button" id="itemModalSaveBtn" hidden>Save</button>
+        <button class="done-btn small-button" id="itemModalDoneBtn" hidden>
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polyline points="1.5,7 5,10.5 11.5,2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Done
+        </button>
+        <button class="ghost small-button" id="itemModalClose">✕</button>
+      </div>
+    </div>
+
+    <div id="itemFormSection">
+      <form class="create-form" id="itemForm">
+        <label>
+          Type
+          <select id="itemType" required>
+            <option value="">Select type…</option>
+            <option value="Feature">Feature</option>
+            <option value="Bug">Bug</option>
+            <option value="Enhancement">Enhancement</option>
+            <option value="Refactor">Refactor</option>
+            <option value="Documentation">Documentation</option>
+            <option value="Spike">Spike</option>
+            <option value="Security">Security</option>
+            <option value="Task">Task</option>
+          </select>
+        </label>
+        <label>
+          Priority
+          <select id="itemPriority">
+            <option value="Medium">Medium</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Low">Low</option>
+            <option value="Someday">Someday</option>
+          </select>
+        </label>
+        <label>
+          Effort
+          <select id="itemEffort">
+            <option value="Unknown">Unknown</option>
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+          </select>
+        </label>
+        <label class="span-3">
+          Title
+          <input type="text" id="itemTitle" placeholder="Short, clear title" required />
+        </label>
+        <label class="span-3">
+          Status
+          <select id="itemStatus">
+            <option value="Inbox">Inbox</option>
+            <option value="Ready">Ready</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Review">Review</option>
+            <option value="Done">Done</option>
+          </select>
+        </label>
+        <label class="span-3">
+          Tags <span class="hint">(comma-separated)</span>
+          <input type="text" id="itemTags" placeholder="e.g. blocked, v1.0" />
+        </label>
+        <label class="span-3">
+          Summary <span class="hint">(required)</span>
+          <textarea id="itemSummary" rows="3" placeholder="What is this and why does it matter?"></textarea>
+        </label>
+        <label class="span-3">
+          Acceptance Criteria <span class="hint">(required — one criterion per line)</span>
+          <textarea id="itemAC" rows="4" placeholder="- The feature works as expected&#10;- Edge case X is handled"></textarea>
+        </label>
+        <label class="span-3">
+          Implementation Notes <span class="hint">(optional — technical hints for Claude Code)</span>
+          <textarea id="itemImplNotes" rows="3"></textarea>
+        </label>
+        <label class="span-3">
+          Blocked By <span class="hint">(comma-separated IDs)</span>
+          <input type="text" id="itemBlockedBy" placeholder="e.g. FEAT-0001, BUG-0002" />
+        </label>
+        <div class="span-3 form-actions">
+          <button type="submit" id="itemFormSubmit">Create Item</button>
+          <button type="button" class="secondary" id="itemFormCancel">Cancel</button>
+          <span id="itemFormMsg" style="font-size:var(--font-xs);margin-left:4px;color:var(--color-danger)"></span>
+          <button type="button" class="danger small-button" id="itemFormDeleteBtn" hidden style="margin-left:auto">Delete Item</button>
+        </div>
+        <div class="span-3 prompt-actions" id="itemPromptActions" hidden>
+          <span class="prompt-actions-label">Generate prompt for:</span>
+          <button type="button" class="secondary small-button" id="genClaudeCodePromptBtn">⌘ Claude Code</button>
+          <button type="button" class="secondary small-button" id="genCodexPromptBtn">✦ Codex</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="itemDetailSection" hidden>
+      <div class="detail-section">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;" id="itemDetailBadges"></div>
+        <div id="itemDetailFields"></div>
+      </div>
+      <div class="detail-section" id="itemDetailSummarySection">
+        <h3>Summary</h3>
+        <div class="markdown-preview" id="itemDetailSummary"></div>
+      </div>
+      <div class="detail-section" id="itemDetailACSection">
+        <h3>Acceptance Criteria</h3>
+        <div class="markdown-preview" id="itemDetailAC"></div>
+      </div>
+      <div class="detail-section" id="itemDetailNotesSection" hidden>
+        <h3>Implementation Notes</h3>
+        <div class="markdown-preview" id="itemDetailNotes"></div>
+      </div>
+      <div class="detail-section">
+        <div class="form-actions">
+          <button class="danger small-button" id="itemDeleteBtn">Delete Item</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     NEW RELEASE MODAL
+     ════════════════════════════════════════════════════════════════ -->
+<div class="modal-shell" id="newReleaseModal" hidden>
+  <div class="modal-backdrop" id="newReleaseBackdrop"></div>
+  <div class="item-modal" style="max-width:480px;">
+    <div class="modal-header">
+      <div>
+        <div class="eyebrow">Dispatch</div>
+        <h2 id="newReleaseModalTitle">New Release</h2>
+      </div>
+      <div class="modal-header-actions">
+        <button class="ghost small-button" id="newReleaseClose">✕</button>
+      </div>
+    </div>
+    <div style="padding:20px 22px;">
+      <div id="newReleaseMsg" style="margin-bottom:12px;"></div>
+      <label style="color:var(--muted);font-size:var(--font-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:flex;flex-direction:column;gap:6px;">
+        Release name
+        <input type="text" id="newReleaseTitle" placeholder="e.g. Bug fixes and CSV export" />
+      </label>
+      <p id="newReleaseItemsNote" style="color:var(--muted);font-size:var(--font-xs);margin-top:10px;"></p>
+      <div class="form-actions" style="margin-top:16px;">
+        <button id="newReleaseSaveBtn">Create Release</button>
+        <button class="secondary" id="newReleaseCancelBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>
